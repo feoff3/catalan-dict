@@ -1,4 +1,4 @@
-package com.catalandict.data
+package com.feoffapp.catalandict.data
 
 /**
  * Tense metadata shared by the conjugation tab and the drill.

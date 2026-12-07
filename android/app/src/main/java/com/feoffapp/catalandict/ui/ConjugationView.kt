@@ -1,4 +1,4 @@
-package com.catalandict.ui
+package com.feoffapp.catalandict.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.catalandict.data.Conjugation
-import com.catalandict.data.Form
-import com.catalandict.data.Normalizer
-import com.catalandict.data.Tense
-import com.catalandict.data.Tenses
+import com.feoffapp.catalandict.data.Conjugation
+import com.feoffapp.catalandict.data.Form
+import com.feoffapp.catalandict.data.Normalizer
+import com.feoffapp.catalandict.data.Tense
+import com.feoffapp.catalandict.data.Tenses
 
 private data class TenseCard(val moodId: String, val tense: Tense)
 

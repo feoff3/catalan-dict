@@ -1,4 +1,4 @@
-package com.catalandict.ui
+package com.feoffapp.catalandict.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,11 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import com.catalandict.data.Conjugation
-import com.catalandict.data.DictContent
-import com.catalandict.data.DictionaryDb
-import com.catalandict.data.EntryDetails
-import com.catalandict.data.EntryTab
+import com.feoffapp.catalandict.data.Conjugation
+import com.feoffapp.catalandict.data.DictContent
+import com.feoffapp.catalandict.data.DictionaryDb
+import com.feoffapp.catalandict.data.EntryDetails
+import com.feoffapp.catalandict.data.EntryTab
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

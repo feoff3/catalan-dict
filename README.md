@@ -100,7 +100,7 @@ After any rebuild, **reinstall the app** — it copies the new database from its
 
 ## 5. Releasing to Google Play
 
-App id: **`com.feoff.catalandict`** (permanent once uploaded). Target SDK 36.
+App id: **`com.feoffapp.catalandict`** (permanent once uploaded). Target SDK 36.
 
 ### 5.1 Create the upload key (once)
 

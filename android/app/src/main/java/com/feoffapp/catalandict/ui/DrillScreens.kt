@@ -1,4 +1,4 @@
-package com.catalandict.ui
+package com.feoffapp.catalandict.ui
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -71,13 +71,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.catalandict.data.CheckResult
-import com.catalandict.data.DictionaryDb
-import com.catalandict.data.DrillChecker
-import com.catalandict.data.DrillGenerator
-import com.catalandict.data.DrillQuestion
-import com.catalandict.data.Tenses
-import com.catalandict.data.Verdict
+import com.feoffapp.catalandict.data.CheckResult
+import com.feoffapp.catalandict.data.DictionaryDb
+import com.feoffapp.catalandict.data.DrillChecker
+import com.feoffapp.catalandict.data.DrillGenerator
+import com.feoffapp.catalandict.data.DrillQuestion
+import com.feoffapp.catalandict.data.Tenses
+import com.feoffapp.catalandict.data.Verdict
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

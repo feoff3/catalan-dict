@@ -1,4 +1,4 @@
-package com.catalandict.ui
+package com.feoffapp.catalandict.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,8 +55,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.catalandict.data.DictionaryDb
-import com.catalandict.data.SearchResult
+import com.feoffapp.catalandict.data.DictionaryDb
+import com.feoffapp.catalandict.data.SearchResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext

@@ -1,4 +1,4 @@
-package com.catalandict.data
+package com.feoffapp.catalandict.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase

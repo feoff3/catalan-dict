@@ -1,4 +1,4 @@
-package com.catalandict.data
+package com.feoffapp.catalandict.data
 
 import org.json.JSONArray
 import org.json.JSONObject

@@ -1,4 +1,4 @@
-package com.catalandict
+package com.feoffapp.catalandict
 
 import android.net.Uri
 import android.os.Bundle
@@ -11,11 +11,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.catalandict.ui.DrillScreen
-import com.catalandict.ui.DrillSetupScreen
-import com.catalandict.ui.EntryScreen
-import com.catalandict.ui.SearchScreen
-import com.catalandict.ui.theme.CatalanDictTheme
+import com.feoffapp.catalandict.ui.DrillScreen
+import com.feoffapp.catalandict.ui.DrillSetupScreen
+import com.feoffapp.catalandict.ui.EntryScreen
+import com.feoffapp.catalandict.ui.SearchScreen
+import com.feoffapp.catalandict.ui.theme.CatalanDictTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

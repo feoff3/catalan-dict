@@ -1,4 +1,4 @@
-package com.catalandict.ui
+package com.feoffapp.catalandict.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +26,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.catalandict.data.DictContent
-import com.catalandict.data.Example
-import com.catalandict.data.Sense
+import com.feoffapp.catalandict.data.DictContent
+import com.feoffapp.catalandict.data.Example
+import com.feoffapp.catalandict.data.Sense
 
 @Composable
 fun TranslationView(content: DictContent) {

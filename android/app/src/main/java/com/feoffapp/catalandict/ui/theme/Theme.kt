@@ -1,4 +1,4 @@
-package com.catalandict.ui.theme
+package com.feoffapp.catalandict.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

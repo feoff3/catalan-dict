@@ -1,4 +1,4 @@
-package com.catalandict.data
+package com.feoffapp.catalandict.data
 
 import java.text.Normalizer as JNormalizer
 

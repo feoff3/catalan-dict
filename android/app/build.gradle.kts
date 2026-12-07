@@ -12,13 +12,13 @@ val keystoreFile = rootProject.file("keystore.properties")
 val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) } }
 
 android {
-    // Kotlin package name (code stays in com.catalandict); independent of the Play app id below
-    namespace = "com.catalandict"
+    // Kotlin package name (code stays in com.feoffapp.catalandict); independent of the Play app id below
+    namespace = "com.feoffapp.catalandict"
     compileSdk = 36
 
     defaultConfig {
         // Permanent identity on Google Play - never change after the first upload
-        applicationId = "com.feoff.catalandict"
+        applicationId = "com.feoffapp.catalandict"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

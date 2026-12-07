@@ -1,4 +1,4 @@
-package com.catalandict.ui
+package com.feoffapp.catalandict.ui
 
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
