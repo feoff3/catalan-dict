@@ -36,6 +36,7 @@ from fetch_conjugations import PERSONS, infinitive_key  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 EXTRA = ROOT / "extra_tabs"
+COMMON_VERBS = ROOT / "data" / "common_verbs.txt"
 ANDROID_ASSET = ROOT.parent / "android" / "app" / "src" / "main" / "assets" / "dictionary.db"
 
 SCHEMA = """
@@ -81,6 +82,14 @@ CREATE TABLE search_index(
     rank     INTEGER NOT NULL    -- lower ranks first
 );
 CREATE INDEX ix_search_term ON search_index(term);
+
+-- Verbs offered by the conjugation drill (non-pronominal, conjugation from Softcatalà)
+CREATE TABLE drill_verbs(
+    entry_id    INTEGER PRIMARY KEY REFERENCES entries(id),
+    infinitive  TEXT NOT NULL,
+    translation TEXT,               -- short English gloss, e.g. 'to go'
+    common      INTEGER NOT NULL    -- 1 if listed in parser/data/common_verbs.txt
+);
 """
 
 RANK = {"headword": 0, "form": 10, "phrase": 20, "english": 30}
@@ -316,6 +325,35 @@ def build(out_path, copy_to_android=True):
             row[1].extend(i for i in sorted(infos, key=len)[:2] if i not in row[1])
     for (norm_form, eid), (display, infos) in form_rows.items():
         search.append((norm_form, eid, "form", display, "; ".join(infos[:4]), RANK["form"]))
+
+    # conjugation drill: plain (non-pronominal) verbs with real Softcatalà tables
+    common = set()
+    if COMMON_VERBS.exists():
+        for line in COMMON_VERBS.read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line:
+                common.add(normalize(line))
+    by_id = {e["id"]: e for e in entries}
+    drill, seen_common = [], set()
+    for key, eids in verb_entries.items():
+        conj = conjugations.get(key)
+        if not conj or conj.get("generated_from"):
+            continue
+        for eid in eids:
+            e = by_id[eid]
+            if infinitive_key(e["headword"]) != e["headword"].lower():
+                continue  # pronominal: queixar-se, ...
+            verb_block = next(b for b in e["blocks"] if b["pos"] == "verb")
+            gloss = next((s["text"] for s in verb_block["senses"] if s.get("text")), "")
+            gloss = re.split(r"\s+/\s+", gloss)[0][:40]
+            is_common = e["norm"] in common and e["norm"] not in seen_common
+            if is_common:
+                seen_common.add(e["norm"])
+            drill.append((eid, e["headword"], gloss, int(is_common)))
+    db.executemany("INSERT INTO drill_verbs VALUES (?,?,?,?)", drill)
+    missing_common = sorted(common - seen_common)
+    print(f"  drill: {len(drill)} verbs, {len(seen_common)} common"
+          + (f" (not found: {', '.join(missing_common)})" if missing_common else ""))
 
     # user-defined tabs
     for tab, rows in load_extra_tabs(by_headword):

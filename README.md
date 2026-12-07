@@ -9,6 +9,9 @@ An offline Android dictionary for learning Catalan:
 - **Tabs per word**: Translation, Conjugation (full tables, SpanishDict-style), Definició (Catalan
   definitions) — and any extra tabs you add through the database (e.g. Etymology)
 - English → Catalan search (`dog` → *gos*) and expression search (`a l'abast`)
+- **Conjugation drill** (SpanishDict-style): tick the tenses to practise, then conjugate random verbs
+  (“nosaltres · anar (to go) · Passat perifràstic” → `vam anar`) with instant feedback.
+  Verb pool: ~130 common verbs (`parser/data/common_verbs.txt`) or all ~2,400 non-pronominal verbs
 
 Data sources (see [Licences](#licences) and [LICENSES.md](LICENSES.md)):
 
@@ -90,6 +93,7 @@ gradle wrapper              # once
 | refresh specific verbs from Softcatalà         | `.venv/bin/python scripts/fetch_conjugations.py anar fer` then `./rebuild.sh --offline` |
 | re-download every conjugation                  | `.venv/bin/python scripts/fetch_conjugations.py --refresh` |
 | add a tab (etymology, notes, …)                | put a JSON/CSV file in `parser/extra_tabs/` (see `parser/extra_tabs/README.md`), rebuild |
+| change the drill's "common verbs" list         | edit `parser/data/common_verbs.txt` (one infinitive per line), rebuild |
 | try a search against the built database        | `.venv/bin/python scripts/check_db.py anem dog` |
 
 After any rebuild, **reinstall the app** — it copies the new database from its assets on install/update.

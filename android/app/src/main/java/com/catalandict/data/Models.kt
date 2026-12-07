@@ -33,6 +33,8 @@ data class EntryDetails(
     val tabs: List<EntryTab>,
 )
 
+data class DrillVerb(val entryId: Long, val infinitive: String, val translation: String)
+
 // ---------------------------------------------------------------- translation tab (dict-json)
 
 data class Example(val ca: String, val en: String)

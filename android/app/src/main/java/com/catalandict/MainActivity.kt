@@ -11,6 +11,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.catalandict.ui.DrillScreen
+import com.catalandict.ui.DrillSetupScreen
 import com.catalandict.ui.EntryScreen
 import com.catalandict.ui.SearchScreen
 import com.catalandict.ui.theme.CatalanDictTheme
@@ -34,7 +36,30 @@ private fun AppNavigation() {
     }
     NavHost(navController = nav, startDestination = "search") {
         composable("search") {
-            SearchScreen(onOpen = openEntry)
+            SearchScreen(onOpen = openEntry, onDrill = { nav.navigate("drill") })
+        }
+        composable("drill") {
+            DrillSetupScreen(
+                onBack = { nav.popBackStack() },
+                onStart = { tenses, commonOnly ->
+                    nav.navigate("drill/run?tenses=${Uri.encode(tenses.joinToString("|"))}&common=$commonOnly")
+                },
+            )
+        }
+        composable(
+            "drill/run?tenses={tenses}&common={common}",
+            arguments = listOf(
+                navArgument("tenses") { type = NavType.StringType; defaultValue = "" },
+                navArgument("common") { type = NavType.BoolType; defaultValue = true },
+            ),
+        ) { backStack ->
+            val tenses = backStack.arguments?.getString("tenses").orEmpty().split('|').filter { it.isNotBlank() }
+            DrillScreen(
+                tenseKeys = tenses,
+                commonOnly = backStack.arguments?.getBoolean("common") ?: true,
+                // "End drill" goes straight back to the dictionary
+                onEnd = { nav.popBackStack("search", inclusive = false) },
+            )
         }
         composable(
             "entry/{id}?hl={hl}",

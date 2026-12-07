@@ -74,6 +74,28 @@ class DictionaryDb private constructor(private val db: SQLiteDatabase) {
         return EntryDetails(id, head.first, head.second, head.third, tabs)
     }
 
+    /** Verbs available to the conjugation drill (see drill_verbs in build_db.py). */
+    fun drillVerbs(commonOnly: Boolean): List<DrillVerb> =
+        db.rawQuery(
+            "SELECT entry_id, infinitive, translation FROM drill_verbs WHERE common = 1 OR ? = 0",
+            arrayOf(if (commonOnly) "1" else "0"),
+        ).use { c ->
+            buildList {
+                while (c.moveToNext()) add(DrillVerb(c.getLong(0), c.getString(1), c.getStringOrNull(2) ?: ""))
+            }
+        }
+
+    fun drillVerbCounts(): Pair<Int, Int> =
+        db.rawQuery("SELECT sum(common), count(*) FROM drill_verbs", null).use { c ->
+            if (c.moveToFirst()) c.getInt(0) to c.getInt(1) else 0 to 0
+        }
+
+    fun conjugation(entryId: Long): Conjugation? =
+        db.rawQuery(
+            "SELECT content FROM entry_tabs WHERE entry_id = ? AND tab_key = 'conjugation'",
+            arrayOf(entryId.toString()),
+        ).use { c -> if (c.moveToFirst()) Conjugation.parse(c.getString(0)) else null }
+
     /** Entry ids for an exact headword (used to follow links between entries). */
     fun findHeadword(word: String): Long? =
         db.rawQuery(

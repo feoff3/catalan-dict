@@ -77,6 +77,7 @@ curly → straight apostrophes.
 | `tabs`         | **tab definitions**: key, title, sort_order, format |
 | `entry_tabs`   | content of a tab for an entry: entry_id, tab_key, format (optional override), content |
 | `search_index` | term, entry_id, kind, display, info, rank |
+| `drill_verbs`  | verbs for the conjugation drill: entry_id, infinitive, translation, common (from `data/common_verbs.txt`) |
 | `meta`         | build version, sources |
 
 The app reads `tabs` + `entry_tabs` and shows a tab for every row, so a new tab (etymology, notes,

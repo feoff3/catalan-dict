@@ -29,41 +29,7 @@ import com.catalandict.data.Conjugation
 import com.catalandict.data.Form
 import com.catalandict.data.Normalizer
 import com.catalandict.data.Tense
-
-private val PERSONS = listOf("jo", "tu", "ell, ella, vostè", "nosaltres", "vosaltres", "ells, elles, vostès")
-
-/** Tenses shown first, in this order (mood id to Softcatalà tense name); all others follow. */
-private val PRIORITY = listOf(
-    "indicatiu" to "Present",
-    "indicatiu" to "Passat perifràstic",
-    "indicatiu" to "Futur",
-    "indicatiu" to "Imperfet",
-    "indicatiu" to "Perfet",
-    "subjuntiu" to "Present",
-)
-
-private val MOOD_NAMES = mapOf("indicatiu" to "Indicatiu", "subjuntiu" to "Subjuntiu", "imperatiu" to "Imperatiu")
-
-/** Short English explanation of each tense, keyed by mood id + tense name. */
-private val ENGLISH = mapOf(
-    "indicatiu/Present" to "present indicative · I go",
-    "indicatiu/Passat perifràstic" to "past (periphrastic) · I went",
-    "indicatiu/Futur" to "future · I will go",
-    "indicatiu/Imperfet" to "imperfect · I used to go, I was going",
-    "indicatiu/Perfet" to "present perfect · I have gone",
-    "indicatiu/Plusquamperfet" to "pluperfect · I had gone",
-    "indicatiu/Passat simple" to "simple past (mostly written) · I went",
-    "indicatiu/Passat anterior" to "past anterior (written) · I had gone",
-    "indicatiu/Passat anterior perifràstic" to "past anterior (periphrastic) · I had gone",
-    "indicatiu/Futur perfet" to "future perfect · I will have gone",
-    "indicatiu/Condicional" to "conditional · I would go",
-    "indicatiu/Condicional perfet" to "conditional perfect · I would have gone",
-    "subjuntiu/Present" to "present subjunctive · (that) I go",
-    "subjuntiu/Perfet" to "perfect subjunctive · (that) I have gone",
-    "subjuntiu/Imperfet" to "imperfect subjunctive · (if) I went",
-    "subjuntiu/Plusquamperfet" to "pluperfect subjunctive · (if) I had gone",
-    "imperatiu/Present" to "imperative · go!",
-)
+import com.catalandict.data.Tenses
 
 private data class TenseCard(val moodId: String, val tense: Tense)
 
@@ -72,7 +38,7 @@ private data class TenseCard(val moodId: String, val tense: Tense)
 fun ConjugationView(conj: Conjugation, highlightForm: String?) {
     val hl = highlightForm?.let(Normalizer::normalize)
     val all = conj.moods.flatMap { m -> m.tenses.map { TenseCard(m.id, it) } }
-    val first = PRIORITY.mapNotNull { (mood, name) -> all.firstOrNull { it.moodId == mood && it.tense.name == name } }
+    val first = Tenses.PRIORITY.mapNotNull { key -> all.firstOrNull { Tenses.key(it.moodId, it.tense.name) == key } }
     val ordered = first + all.filterNot { it in first }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -121,19 +87,20 @@ private fun TenseTable(card: TenseCard, hl: String?) {
                 .background(MaterialTheme.colorScheme.primary)
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            val key = Tenses.key(card.moodId, t.name)
             Text(
-                "${t.name} · ${MOOD_NAMES[card.moodId] ?: card.moodId}",
+                Tenses.title(key),
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.SemiBold,
             )
-            ENGLISH["${card.moodId}/${t.name}"]?.let {
+            Tenses.english(key)?.let {
                 Text(
                     it, fontSize = 12.sp, fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                 )
             }
         }
-        PERSONS.forEachIndexed { i, person ->
+        Tenses.PERSONS.forEachIndexed { i, person ->
             val forms = t.forms.getOrNull(i).orEmpty()
             val isHit = hl != null && forms.any { f -> hl in words(f.form) }
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

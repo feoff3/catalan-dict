@@ -77,7 +77,11 @@ def main():
         ok = got in want if isinstance(want, tuple) else got == want
         failed += not ok
         print(f"  {'OK ' if ok else 'FAIL'} {q!r:12} -> {got!r}" + ("" if ok else f" (expected {want!r}; top: {[r[1] for r in rows]})"))
-    print(f"{len(CHECKS) - failed}/{len(CHECKS)} checks passed")
+    common, total = db.execute("SELECT sum(common), count(*) FROM drill_verbs").fetchone()
+    ok = common >= 100 and total >= 2000
+    failed += not ok
+    print(f"  {'OK ' if ok else 'FAIL'} drill verbs: {common} common / {total} total")
+    print(f"{len(CHECKS) + 1 - failed}/{len(CHECKS) + 1} checks passed")
     sys.exit(1 if failed else 0)
 
 

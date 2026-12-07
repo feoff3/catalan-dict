@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,8 +19,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -59,7 +62,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SearchScreen(onOpen: (Long, String?) -> Unit) {
+fun SearchScreen(onOpen: (Long, String?) -> Unit, onDrill: () -> Unit) {
     val context = LocalContext.current
     val db = remember { DictionaryDb.get(context) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -89,12 +92,22 @@ fun SearchScreen(onOpen: (Long, String?) -> Unit) {
                 .fillMaxSize()
                 .imePadding()
         ) {
-            Text(
-                "Diccionari català–anglès",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
-            )
+            Row(
+                Modifier.padding(start = 16.dp, top = 8.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Diccionari català–anglès",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                FilledTonalButton(onClick = { keyboard?.hide(); onDrill() }) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Drill")
+                }
+            }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -195,6 +208,7 @@ private fun HelpCard() {
             Text("• Accents are optional: cancer → càncer, collegi / col.legi → col·legi")
             Text("• Conjugated verbs lead to the infinitive: anem → anar, vaig → anar")
             Text("• English works too: dog → gos")
+            Text("• Tap Drill to practise verb conjugations")
             Spacer(Modifier.height(4.dp))
             Text(
                 "Dictionary: DACCO, catalandictionary.org (CC BY-SA 2.5). Conjugations: Softcatalà (LGPL 2.1 / GPL 2). Definitions: Viccionari (CC BY-SA 3.0).",
