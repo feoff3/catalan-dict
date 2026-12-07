@@ -39,12 +39,24 @@ CHECKS = {
     "fet": "fet",
     "abast": "abast",
     "dog": "gos",
+    "vam": "anar",
+    "varem": "anar",
+    "anire": "anar",
+    "iran": ("Iran", "anar"),
+    "havia": "haver",
+    "hagues": "haver",
+    "vam anar": "anar",
+    "menjarem": "menjar",
 }
 
 
 def search(db, q, limit=8):
     n = normalize(q)
-    return db.execute(SEARCH_SQL.format(limit=limit), (n, n + "￿")).fetchall()
+    rows = db.execute(SEARCH_SQL.format(limit=limit), (n, n + "\uffff")).fetchall()
+    if not rows and " " in n:
+        # same fallback as the app: 'vam anar' -> 'anar'
+        return search(db, n.rsplit(" ", 1)[1], limit)
+    return rows
 
 
 def main():

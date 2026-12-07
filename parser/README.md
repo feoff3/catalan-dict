@@ -63,7 +63,8 @@ ending and marked `generated_from` (the app labels them). Softcatalà's Catalan 
 kept as a "Definició" tab.
 
 **Search.** `search_index` maps normalized terms → entries:
-`headword` (rank 0), conjugated `form` → infinitive (10), expression `phrase` (20), `english`
+`headword` (rank 0), conjugated `form` → infinitive (10; cells like `aniré / iré` and
+`vam (vàrem) anar` are split, auxiliaries map to their verb: `vam` → anar, `havia` → haver), expression `phrase` (20), `english`
 translation (30); a non-exact (prefix) match adds 100. Normalization (`common.normalize` and
 `Normalizer.kt` — keep them identical): lowercase, strip accents (à→a, ç→c, ï→i), `l·l`/`l.l`→`ll`,
 curly → straight apostrophes.

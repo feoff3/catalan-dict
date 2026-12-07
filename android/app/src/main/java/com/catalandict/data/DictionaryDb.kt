@@ -28,7 +28,7 @@ class DictionaryDb private constructor(private val db: SQLiteDatabase) {
             ORDER BY score, tlen, e.norm, e.homograph
             LIMIT $limit
         """.trimIndent()
-        return db.rawQuery(sql, arrayOf(q, q + "￿")).use { c ->
+        val results = db.rawQuery(sql, arrayOf(q, q + "￿")).use { c ->
             buildList {
                 while (c.moveToNext()) {
                     add(
@@ -46,6 +46,9 @@ class DictionaryDb private constructor(private val db: SQLiteDatabase) {
                 }
             }
         }
+        // Compound verb forms ("vam anar", "he menjat"): fall back to the last word
+        if (results.isEmpty() && ' ' in q) return search(q.substringAfterLast(' '), limit)
+        return results
     }
 
     fun entry(id: Long): EntryDetails? {

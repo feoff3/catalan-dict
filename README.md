@@ -4,7 +4,8 @@ An offline Android dictionary for learning Catalan:
 
 - **Accent-insensitive search** from an English keyboard — `cancer` → *càncer*, `aixo` → *això*,
   `collegi` / `col.legi` → *col·legi* (ç ↔ c, à ↔ a, l·l ↔ ll …)
-- **Conjugated forms lead to the infinitive** — `anem` → *anar*, `vaig` → *anar*, `fet` → *fer*
+- **Conjugated forms lead to the infinitive** — `anem`, `aniré`, `vam` → *anar*, `fet` → *fer*, `havia` → *haver*;
+  compound forms work too (`vam anar`)
 - **Tabs per word**: Translation, Conjugation (full tables, SpanishDict-style), Definició (Catalan
   definitions) — and any extra tabs you add through the database (e.g. Etymology)
 - English → Catalan search (`dog` → *gos*) and expression search (`a l'abast`)

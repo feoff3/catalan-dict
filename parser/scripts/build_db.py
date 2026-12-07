@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import normalize  # noqa: E402
-from fetch_conjugations import infinitive_key  # noqa: E402
+from fetch_conjugations import PERSONS, infinitive_key  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
@@ -116,30 +116,66 @@ def english_terms(text):
     return out
 
 
-def conj_index(conj):
-    """{normalized form: (display form, [info, ...])} for single-word forms."""
+def form_alternatives(form):
+    """Softcatalà packs alternatives into one cell:
+    'aniré / iré'        -> [['aniré'], ['iré']]
+    'vam (vàrem) anar'   -> [['vam', 'anar'], ['vàrem', 'anar']]
+    'hauria (haguera) anat' -> [['hauria', 'anat'], ['haguera', 'anat']]"""
+    out = []
+    for alt in form.split("/"):
+        words = alt.split()
+        variants = [[]]
+        for w in words:
+            if w.startswith("(") and w.endswith(")") and variants[0]:
+                # '(vàrem)' is an alternative to the previous word
+                variants.append(variants[0][:-1] + [w.strip("()")])
+            else:
+                for v in variants:
+                    v.append(w.strip("(),"))
+        out.extend(v for v in variants if v)
+    return out
+
+
+def conj_index(conj, aux):
+    """{normalized form: (display form, [info, ...])} for single-word forms of this verb.
+    Auxiliary words of compound tenses ('vam' in 'vam anar', 'havia' in 'havia anat')
+    are collected into `aux`: {normalized: [display, aux_verb, [info, ...]]}."""
     forms = defaultdict(lambda: ["", []])
     infinitive = normalize(conj["verb"])
 
-    def add(form, info):
-        if " " in form:
-            return  # compound tenses ('he anat') - their parts are indexed separately
-        n = normalize(form)
-        if n == infinitive:
+    def add(target, word, info):
+        n = normalize(word)
+        if not n or n == infinitive:
             return
-        forms[n][0] = forms[n][0] or form
-        if info not in forms[n][1]:
-            forms[n][1].append(info)
+        target[n][0] = target[n][0] or word
+        if info not in target[n][-1]:
+            target[n][-1].append(info)
 
     for mood in conj["moods"]:
         mood_name = mood["id"].capitalize()
         for t in mood["tenses"]:
-            for person, cell in zip(t["persons"], t["forms"]):
+            periphrastic = "perifràstic" in t["name"]
+            for person, cell in zip(PERSONS, t["forms"]):
+                info = f"{mood_name} {t['name'].lower()} ({person})"
                 for f in cell:
-                    add(f["form"], f"{mood_name} {t['name'].lower()} ({person})")
+                    for words in form_alternatives(f["form"]):
+                        if len(words) == 1:
+                            add(forms, words[0], info)
+                            continue
+                        # compound: auxiliaries + main verb (participle/infinitive, indexed elsewhere)
+                        for i, w in enumerate(words[:-1]):
+                            if normalize(w) in ("haver", "havent"):
+                                continue  # the infinitive/gerund of haver: a headword already
+                            verb = "anar" if periphrastic and i == 0 else "haver"
+                            key = normalize(w)
+                            if key not in aux:
+                                aux[key] = [w, verb, []]
+                            add(aux, w, f"auxiliary · {mood_name} {t['name'].lower()} ({person}): {' '.join(words[:-1])} + verb")
     for np in conj["nonpersonal"]:
         for f in np["forms"]:
-            add(f["form"], np["name"])
+            for words in form_alternatives(f["form"]):
+                if len(words) == 1:
+                    add(forms, words[0], np["name"])
     return forms
 
 
@@ -250,6 +286,8 @@ def build(out_path, copy_to_android=True):
                                    x.get("text"), RANK["phrase"]))
 
     # conjugations: tab + definition tab + inflected forms -> infinitive
+    form_rows = {}   # (term, entry_id) -> [display, [info, ...]]
+    aux = {}         # auxiliary words of compound tenses: term -> [display, aux_verb, [info]]
     for key, eids in verb_entries.items():
         conj = conjugations.get(key)
         if not conj:
@@ -266,9 +304,18 @@ def build(out_path, copy_to_android=True):
             if dhtml:
                 db.execute("INSERT INTO entry_tabs VALUES (?,?,?,?)", (eid, "definition_ca", None, dhtml))
                 n_def += 1
-        for norm_form, (display, infos) in conj_index(conj).items():
+        for norm_form, (display, infos) in conj_index(conj, aux).items():
             for eid in eids:
-                search.append((norm_form, eid, "form", display, "; ".join(infos[:4]), RANK["form"]))
+                row = form_rows.setdefault((norm_form, eid), [display, []])
+                row[1].extend(i for i in infos if i not in row[1])
+
+    # 'vam' (vam anar) -> anar, 'havia' (havia anat) -> haver
+    for norm_form, (display, verb, infos) in aux.items():
+        for eid in verb_entries.get(verb, []):
+            row = form_rows.setdefault((norm_form, eid), [display, []])
+            row[1].extend(i for i in sorted(infos, key=len)[:2] if i not in row[1])
+    for (norm_form, eid), (display, infos) in form_rows.items():
+        search.append((norm_form, eid, "form", display, "; ".join(infos[:4]), RANK["form"]))
 
     # user-defined tabs
     for tab, rows in load_extra_tabs(by_headword):
