@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -282,32 +283,45 @@ fun DrillScreen(tenseKeys: List<String>, commonOnly: Boolean, onEnd: () -> Unit)
                     QuestionCard(q)
 
                     val done = status == Status.CORRECT || status == Status.REVEALED
-                    OutlinedTextField(
-                        value = answer,
-                        onValueChange = {
-                            answer = it
-                            if (status == Status.WRONG) status = Status.ASKING
-                        },
-                        label = { Text(if (q.isCompound) "Full form, with auxiliary" else "Conjugated form") },
-                        singleLine = true,
-                        readOnly = done,
-                        isError = status == Status.WRONG,
-                        trailingIcon = {
-                            if (status == Status.CORRECT) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = successColor())
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.None,
-                            autoCorrectEnabled = false,
-                            imeAction = ImeAction.Done,
-                        ),
-                        keyboardActions = KeyboardActions(onDone = { if (done) nextQuestion() else check() }),
-                        textStyle = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focus),
-                    )
+                    // "Ahir nosaltres [________]" - the pronoun sits right before the blank
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            q.prefix,
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier
+                                .widthIn(max = 180.dp)
+                                .padding(end = 10.dp),
+                        )
+                        OutlinedTextField(
+                            value = answer,
+                            onValueChange = {
+                                answer = it
+                                if (status == Status.WRONG) status = Status.ASKING
+                            },
+                            placeholder = { Text(if (q.isCompound) "aux. + verb" else "…") },
+                            singleLine = true,
+                            readOnly = done,
+                            isError = status == Status.WRONG,
+                            trailingIcon = {
+                                if (status == Status.CORRECT) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = successColor())
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.None,
+                                autoCorrectEnabled = false,
+                                imeAction = ImeAction.Done,
+                            ),
+                            keyboardActions = KeyboardActions(onDone = { if (done) nextQuestion() else check() }),
+                            textStyle = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(focus),
+                        )
+                        if (q.suffix.isNotEmpty()) {
+                            Text(q.suffix, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
 
                     Feedback(status, result, q)
 
@@ -336,26 +350,30 @@ private fun QuestionCard(q: DrillQuestion) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                Tenses.title(q.tenseKey),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Tenses.english(q.tenseKey)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic)
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(Tenses.PERSONS[q.person], style = MaterialTheme.typography.headlineMedium)
+            // 1. the verb
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(q.verb.infinitive, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(q.verb.infinitive, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 if (q.verb.translation.isNotBlank()) {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         q.verb.translation, style = MaterialTheme.typography.bodyLarge,
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 3.dp),
                     )
                 }
+            }
+            // 2. the tense
+            Text(
+                Tenses.title(q.tenseKey),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Tenses.englishName(q.tenseKey)?.let {
+                Text(
+                    it, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

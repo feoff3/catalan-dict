@@ -64,6 +64,9 @@ object Tenses {
 
     fun english(key: String): String? = ENGLISH[key]
 
+    /** Just the English tense name, without the example: "past (periphrastic)". */
+    fun englishName(key: String): String? = ENGLISH[key]?.substringBefore(" · ")
+
     /**
      * All accepted spellings of one table cell entry. Softcatalà packs alternatives:
      *   "aniré / iré"      -> [aniré, iré]
