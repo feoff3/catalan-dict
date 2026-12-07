@@ -396,13 +396,6 @@ private fun SentenceWithBlank(
             )
         }
     }
-    if (q.isCompound && !done) {
-        Text(
-            "Include the auxiliary, e.g. “vam anar”, “he anat”.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 @Composable
