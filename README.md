@@ -19,8 +19,10 @@ dict/
 └── android/         Android app (Kotlin, Jetpack Compose) that ships the database
 ```
 
-> **The database is not stored in git.** After cloning you must run the pipeline once
-> (step 2) to generate `android/app/src/main/assets/dictionary.db`; the app will not build without it.
+> **A prebuilt database is included** at `android/app/src/main/assets/dictionary.db`
+> (16,540 entries, 2,454 conjugated verbs). You can build the app right after cloning —
+> skip straight to [step 3](#3-build-and-install-the-app). Rebuilding the database (step 2)
+> is only needed if you change the scripts, refresh conjugations or add tabs.
 
 ---
 
@@ -28,10 +30,13 @@ dict/
 
 | for                    | you need |
 |------------------------|----------|
-| building the database  | Python 3.10+ (macOS / Linux; on Windows use WSL or Git Bash), internet access for the first run |
+| rebuilding the database (optional) | Python 3.10+ (macOS / Linux; on Windows use WSL or Git Bash), internet access for the first run |
 | building the app       | [Android Studio](https://developer.android.com/studio) (bundles the JDK and Android SDK), or JDK 17 + Android SDK 35 + Gradle for command-line builds |
 
-## 2. Build the database
+## 2. Rebuild the database (optional)
+
+The repository already contains a ready-to-use database, so this step is optional.
+Run it when you want to regenerate the data from the sources:
 
 ```bash
 git clone <repo-url> dict
@@ -46,7 +51,8 @@ cd dict/parser
 3. **downloads verb conjugations** from Softcatalà → `parser/cache/softcatala/` → `parser/build/conjugations.json`
    - ~2,450 verbs; the **first run takes ~15 minutes**, later runs only fetch what's missing
 4. **builds the SQLite database** → `parser/build/dictionary.db` and copies it to
-   `android/app/src/main/assets/dictionary.db`
+   `android/app/src/main/assets/dictionary.db`, replacing the prebuilt one
+   (commit it if you want the new version in git)
 5. **runs smoke checks** (`anem → anar`, `collegi → col·legi`, …) — expect `11/11 checks passed`
 
 Once the cache exists you can rebuild without network access:
@@ -56,6 +62,8 @@ Once the cache exists you can rebuild without network access:
 ```
 
 ## 3. Build and install the app
+
+Works directly after cloning, using the prebuilt database.
 
 **Android Studio:** *File → Open…* → select the `android/` folder → wait for Gradle sync →
 press **Run** with a device/emulator connected.

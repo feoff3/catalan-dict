@@ -9,8 +9,7 @@ parser/build/
 # downloaded Softcatalà pages (~260 MB, regenerate with parser/rebuild.sh)
 parser/cache/
 
-# generated database (regenerate with parser/rebuild.sh)
-android/app/src/main/assets/dictionary.db
+# NOTE: android/app/src/main/assets/dictionary.db is committed on purpose (prebuilt database)
 
 # Android / Gradle
 .gradle/

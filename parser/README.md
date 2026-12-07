@@ -28,7 +28,8 @@ cd parser
 ./rebuild.sh --offline  # same but never touches the network
 ```
 
-`build_db.py` copies the result to `android/app/src/main/assets/dictionary.db`. Rebuild the app
+`build_db.py` copies the result to `android/app/src/main/assets/dictionary.db`, which is committed
+to git as the prebuilt database — commit it again after a rebuild you want to keep. Rebuild the app
 and reinstall — the app re-copies the database whenever the app is reinstalled/updated.
 
 Individual steps:
