@@ -2,6 +2,15 @@ package com.catalandict.ui
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -34,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -283,45 +290,18 @@ fun DrillScreen(tenseKeys: List<String>, commonOnly: Boolean, onEnd: () -> Unit)
                     QuestionCard(q)
 
                     val done = status == Status.CORRECT || status == Status.REVEALED
-                    // "Ahir nosaltres [________]" - the pronoun sits right before the blank
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            q.prefix,
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier
-                                .widthIn(max = 180.dp)
-                                .padding(end = 10.dp),
-                        )
-                        OutlinedTextField(
-                            value = answer,
-                            onValueChange = {
-                                answer = it
-                                if (status == Status.WRONG) status = Status.ASKING
-                            },
-                            placeholder = { Text(if (q.isCompound) "aux. + verb" else "…") },
-                            singleLine = true,
-                            readOnly = done,
-                            isError = status == Status.WRONG,
-                            trailingIcon = {
-                                if (status == Status.CORRECT) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = successColor())
-                                }
-                            },
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.None,
-                                autoCorrectEnabled = false,
-                                imeAction = ImeAction.Done,
-                            ),
-                            keyboardActions = KeyboardActions(onDone = { if (done) nextQuestion() else check() }),
-                            textStyle = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier
-                                .weight(1f)
-                                .focusRequester(focus),
-                        )
-                        if (q.suffix.isNotEmpty()) {
-                            Text(q.suffix, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 6.dp))
-                        }
-                    }
+                    // "L'any passat vosaltres ________" - wraps like normal text, the blank follows the last word
+                    SentenceWithBlank(
+                        q = q,
+                        answer = answer,
+                        onAnswerChange = {
+                            answer = it
+                            if (status == Status.WRONG) status = Status.ASKING
+                        },
+                        status = status,
+                        onDone = { if (done) nextQuestion() else check() },
+                        focus = focus,
+                    )
 
                     Feedback(status, result, q)
 
@@ -340,6 +320,88 @@ fun DrillScreen(tenseKeys: List<String>, commonOnly: Boolean, onEnd: () -> Unit)
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SentenceWithBlank(
+    q: DrillQuestion,
+    answer: String,
+    onAnswerChange: (String) -> Unit,
+    status: Status,
+    onDone: () -> Unit,
+    focus: FocusRequester,
+) {
+    val style = MaterialTheme.typography.headlineSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+    val done = status == Status.CORRECT || status == Status.REVEALED
+    val lineColor = when (status) {
+        Status.WRONG -> MaterialTheme.colorScheme.error
+        Status.CORRECT -> successColor()
+        else -> MaterialTheme.colorScheme.primary
+    }
+    // the blank grows with the typed text, never narrower than ~7 characters
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val typedWidth = with(density) { measurer.measure(answer.ifEmpty { "aaaaaaa" }, style).size.width.toDp() }
+    val blankWidth = maxOf(typedWidth + 16.dp, 120.dp)
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        q.prefix.split(' ').filter { it.isNotBlank() }.forEach { word ->
+            Text(word, style = style, modifier = Modifier.alignByBaseline())
+        }
+        BasicTextField(
+            value = answer,
+            onValueChange = onAnswerChange,
+            singleLine = true,
+            readOnly = done,
+            textStyle = style.copy(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            decorationBox = { inner ->
+                Column {
+                    inner()
+                    Box(
+                        Modifier
+                            .padding(top = 2.dp)
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .background(lineColor)
+                    )
+                }
+            },
+            modifier = Modifier
+                .alignByBaseline()
+                .width(blankWidth)
+                .focusRequester(focus),
+        )
+        if (q.suffix.isNotEmpty()) {
+            Text(q.suffix, style = style, modifier = Modifier.alignByBaseline())
+        }
+        if (status == Status.CORRECT) {
+            Icon(
+                Icons.Default.CheckCircle, contentDescription = "Correct", tint = successColor(),
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .size(28.dp),
+            )
+        }
+    }
+    if (q.isCompound && !done) {
+        Text(
+            "Include the auxiliary, e.g. “vam anar”, “he anat”.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
