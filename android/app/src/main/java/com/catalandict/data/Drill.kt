@@ -30,10 +30,10 @@ object DrillCues {
         "imperatiu/Present" to listOf(Cue("({p})", "!")),
     )
 
-    /** For the 3rd persons one pronoun is picked: ell / ella / vostè. */
+    /** For the 3rd persons one pronoun is picked: ell / ella (vostè / vostès only in the imperative). */
     private val PRONOUNS = listOf(
-        listOf("jo"), listOf("tu"), listOf("ell", "ella", "vostè"),
-        listOf("nosaltres"), listOf("vosaltres"), listOf("ells", "elles", "vostès"),
+        listOf("jo"), listOf("tu"), listOf("ell", "ella"),
+        listOf("nosaltres"), listOf("vosaltres"), listOf("ells", "elles"),
     )
 
     fun pick(tenseKey: String, person: Int, random: Random): Pair<String, String> {
