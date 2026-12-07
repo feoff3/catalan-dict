@@ -1,0 +1,10 @@
+{
+  "key": "etymology",
+  "title": "Etymology",
+  "sort_order": 30,
+  "format": "html",
+  "entries": {
+    "anar": "<p>From Vulgar Latin <i>ambitare</i> / <i>ambulare</i> “to walk”. The irregular present forms (<b>vaig, vas, va, van</b>) come from Latin <i>vadere</i> “to go”.</p>",
+    "casa": "<p>From Latin <i>casa</i> “hut, cottage”. Classical Latin <i>domus</i> survives in <b>domèstic</b>.</p>"
+  }
+}

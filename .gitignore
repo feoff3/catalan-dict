@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Python pipeline
+parser/.venv/
+__pycache__/
+*.pyc
+parser/build/
+# downloaded Softcatalà pages (~260 MB, regenerate with parser/rebuild.sh)
+parser/cache/
+
+# generated database (regenerate with parser/rebuild.sh)
+android/app/src/main/assets/dictionary.db
+
+# Android / Gradle
+.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+.kotlin/
+captures/
