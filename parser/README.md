@@ -98,5 +98,5 @@ Command line build (needs a Gradle install once to create the wrapper): `gradle 
 
 ## Licences
 
-Dictionary data: DACCO (www.catalandictionary.org), CC BY-SA 2.5. Conjugations: Softcatalà;
+See [LICENSES.md](../LICENSES.md) for full attribution (DACCO CC BY-SA 2.5; Softcatalà LGPL 2.1 / GPL 2; Viccionari CC BY-SA 3.0).
 definitions: Viccionari (CC BY-SA 3.0). Keep attribution if you redistribute the app.

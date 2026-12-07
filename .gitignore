@@ -20,3 +20,8 @@ android/.idea/
 *.iml
 .kotlin/
 captures/
+
+# Signing keys & credentials - never commit
+android/keystore.properties
+*.jks
+*.keystore

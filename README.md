@@ -10,8 +10,12 @@ An offline Android dictionary for learning Catalan:
   definitions) — and any extra tabs you add through the database (e.g. Etymology)
 - English → Catalan search (`dog` → *gos*) and expression search (`a l'abast`)
 
-Data: [DACCO](http://www.catalandictionary.org) Catalan–English dictionary (PDF, CC BY-SA 2.5),
-verb conjugations from the [Softcatalà conjugador](https://www.softcatala.org/conjugador-de-verbs/).
+Data sources (see [Licences](#licences) and [LICENSES.md](LICENSES.md)):
+
+- **[DACCO](http://www.catalandictionary.org)** — *Catalan to English for English Speakers*, the open-source
+  Catalan–English dictionary (the PDF in `parser/`), **CC BY-SA 2.5**
+- **[Softcatalà conjugador de verbs](https://www.softcatala.org/conjugador-de-verbs/)** — verb conjugations
+  (Softcatalà dictionary data, **LGPL 2.1 / GPL 2**) and Catalan definitions from Viccionari (**CC BY-SA 3.0**)
 
 ```
 dict/
@@ -90,12 +94,67 @@ gradle wrapper              # once
 
 After any rebuild, **reinstall the app** — it copies the new database from its assets on install/update.
 
-## 5. Where to read more
+## 5. Releasing to Google Play
+
+App id: **`com.feoff.catalandict`** (permanent once uploaded). Target SDK 36.
+
+### 5.1 Create the upload key (once)
+
+Use the `keytool` bundled with Android Studio and keep the key **outside the repository**:
+
+```bash
+mkdir -p ~/keys
+"/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -genkeypair -v \
+  -keystore ~/keys/catalandict-upload.jks -alias upload \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+It asks for a keystore password and your name/organisation (any values are fine).
+Alternatively: Android Studio → *Build → Generate Signed App Bundle / APK… → Create new…*.
+
+**Back up the `.jks` file and its password** (e.g. in a password manager). Google Play keeps the real
+app-signing key (Play App Signing); this is only the *upload* key. If it is lost, Play support can
+reset it, but that takes days.
+
+### 5.2 Tell Gradle about it (once)
+
+```bash
+cd android
+cp keystore.properties.example keystore.properties   # git-ignored
+# edit keystore.properties: storeFile=/Users/<you>/keys/catalandict-upload.jks, passwords, keyAlias=upload
+```
+
+Without `keystore.properties` release builds are produced **unsigned** (debug builds are unaffected).
+
+### 5.3 Build the bundle
+
+```bash
+cd android
+./gradlew bundleRelease     # → app/build/outputs/bundle/release/app-release.aab
+```
+
+(or Android Studio → *Build → Generate Signed App Bundle*). Upload the `.aab` in Play Console →
+*Test and release → Testing → Internal testing* (or *Closed testing*) → *Create new release*.
+
+Before every new upload, increase `versionCode` (and usually `versionName`) in `android/app/build.gradle.kts`.
+
+## 6. Where to read more
 
 - `parser/README.md` — how each pipeline step works, search ranking, database schema
 - `parser/extra_tabs/README.md` — adding your own tabs via the database
+- `LICENSES.md` — full attribution and licence details
 
 ## Licences
 
-Dictionary content: DACCO, CC BY-SA 2.5. Conjugations: Softcatalà. Catalan definitions: Viccionari
-(CC BY-SA 3.0). Keep these attributions if you redistribute the app or the database.
+This app is built on two open resources — please keep their attribution in any copy of the app or
+database (the app shows it on the search screen):
+
+- **DACCO** — *“DACCO: Catalan to English for English Speakers”* (2012-01), the PDF in `parser/`,
+  by the DACCO team, <http://www.catalandictionary.org>. Licensed
+  [CC BY-SA 2.5](http://creativecommons.org/licenses/by-sa/2.5/) as stated on the PDF's first page:
+  attribution required; derived works may only be distributed under the same licence.
+- **Softcatalà** — [Conjugador de verbs](https://www.softcatala.org/conjugador-de-verbs/). Conjugation
+  tables come from the Softcatalà dictionary data, dual-licensed **LGPL v2.1 / GPL v2**; verb definitions
+  come from [Viccionari](https://ca.wiktionary.org), **CC BY-SA 3.0**.
+
+Details: [LICENSES.md](LICENSES.md).

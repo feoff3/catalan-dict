@@ -197,7 +197,7 @@ private fun HelpCard() {
             Text("• English works too: dog → gos")
             Spacer(Modifier.height(4.dp))
             Text(
-                "Data: DACCO dictionary (CC BY-SA), conjugations by Softcatalà.",
+                "Dictionary: DACCO, catalandictionary.org (CC BY-SA 2.5). Conjugations: Softcatalà (LGPL 2.1 / GPL 2). Definitions: Viccionari (CC BY-SA 3.0).",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
