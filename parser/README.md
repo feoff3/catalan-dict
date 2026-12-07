@@ -1,5 +1,7 @@
 # Catalan–English dictionary: data pipeline + Android app
 
+> Quick start and build steps: see the [root README](../README.md). This file documents the pipeline internals.
+
 ```
 dict/
 ├── parser/                         ← this folder: scripts that build the database
