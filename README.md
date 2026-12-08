@@ -23,6 +23,7 @@ Data sources (see [Licences](#licences) and [LICENSES.md](LICENSES.md)):
 ```
 dict/
 ├── README.md        ← you are here
+├── docs/            GitHub Pages site: app page + privacy policy
 ├── parser/          Python pipeline: PDF + Softcatalà → SQLite database   (details: parser/README.md)
 └── android/         Android app (Kotlin, Jetpack Compose) that ships the database
 ```
@@ -141,6 +142,15 @@ cd android
 *Test and release → Testing → Internal testing* (or *Closed testing*) → *Create new release*.
 
 Before every new upload, increase `versionCode` (and usually `versionName`) in `android/app/build.gradle.kts`.
+
+### 5.4 Website & privacy policy (GitHub Pages)
+
+`docs/` holds the public site: `index.html` (app page with attribution) and `privacy.html` (privacy
+policy required by Google Play). Enable it once in GitHub → *Settings → Pages → Build and deployment →
+Deploy from a branch → `main` / `docs`*. URLs:
+
+- https://feoff3.github.io/catalan-dict/
+- https://feoff3.github.io/catalan-dict/privacy.html  ← use this in Play Console
 
 ## 6. Where to read more
 
